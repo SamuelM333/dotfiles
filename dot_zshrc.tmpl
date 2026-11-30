@@ -78,8 +78,10 @@ _just_spaced() {
           | .[$n].pattern[0] // empty
           | split("|")[] | select(test("^[A-Za-z0-9_.-]+$"))')"})
         if (( ${#choices} )); then
-          # In the pattern's order (-V), not sorted: 128 before 1024
-          _wanted -V values expl "${recipe//::/ } values" compadd -a choices
+          # In the pattern's order, not sorted (1024 before 128): the
+          # just-values context turns sorting off, see the zstyle below
+          local curcontext="${curcontext%:*}:just-values"
+          _describe -t values "${recipe//::/ } values" choices
           return
         fi
       fi
@@ -96,6 +98,8 @@ _just_spaced() {
   _just "$@"
 }
 compdef _just_spaced just
+# Both zsh's menu and fzf-tab read this, so argument values keep their order
+zstyle ':completion:*:just-values*' sort false
 
 # Keybindings
 bindkey -e

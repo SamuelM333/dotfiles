@@ -78,7 +78,8 @@ _just_spaced() {
           | .[$n].pattern[0] // empty
           | split("|")[] | select(test("^[A-Za-z0-9_.-]+$"))')"})
         if (( ${#choices} )); then
-          _describe -t values "${recipe//::/ } values" choices
+          # In the pattern's order (-V), not sorted: 128 before 1024
+          _wanted -V values expl "${recipe//::/ } values" compadd -a choices
           return
         fi
       fi

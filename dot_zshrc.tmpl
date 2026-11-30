@@ -50,6 +50,52 @@ autoload -Uz compinit && compinit
 
 zinit cdreplay -q
 
+# just runs a module's recipe as `just daw update` or `just daw::update`, but
+# its completion only offers the `daw::update` form, and never offers argument
+# values. Complete the spaced form: when the words so far name a module (nested
+# ones included), offer its recipes and submodules; when they name a recipe,
+# offer the plain words of the next argument's `[arg(pattern="a|b|c")]`.
+# Anything else falls back to just's own completion.
+_just_spaced() {
+  local -a typed summary next args choices
+  local recipe prefix k
+  typed=(${words[2,CURRENT-1]})
+  if (( ${#typed} )) && [[ ${typed[1]} != -* ]]; then
+    summary=(${=$(${words[1]} --summary 2>/dev/null)})
+    # The longest run of words naming a recipe (`daw open`, `latency`)
+    for (( k = ${#typed}; k > 0; k-- )); do
+      recipe=${(j.::.)typed[1,k]}
+      (( ${summary[(Ie)$recipe]} )) && break
+    done
+    if (( k > 0 )); then
+      if (( $+commands[jq] )); then
+        # Positional arguments typed so far; options like --verbose don't count
+        args=(${typed[k+1,-1]:#-*})
+        choices=(${(f)"$(${words[1]} --dump --dump-format json 2>/dev/null | jq -r --arg path "$recipe" --argjson n ${#args} '
+          ($path | split("::")) as $p
+          | reduce $p[:-1][] as $m (.; .modules[$m])
+          | [.recipes[$p[-1]].parameters[] | select(.long == null and .short == null)]
+          | .[$n].pattern[0] // empty
+          | split("|")[] | select(test("^[A-Za-z0-9_.-]+$"))')"})
+        if (( ${#choices} )); then
+          _describe -t values "${recipe//::/ } values" choices
+          return
+        fi
+      fi
+    else
+      prefix=${(j.::.)typed}::
+      next=(${${(M)summary:#${prefix}*}#$prefix})
+      if (( ${#next} )); then
+        next=(${(u)next%%::*})
+        _describe -t recipes "${typed[-1]} recipes" next
+        return
+      fi
+    fi
+  fi
+  _just "$@"
+}
+compdef _just_spaced just
+
 # Keybindings
 bindkey -e
 bindkey '^p' history-search-backward

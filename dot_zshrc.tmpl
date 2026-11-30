@@ -50,6 +50,28 @@ autoload -Uz compinit && compinit
 
 zinit cdreplay -q
 
+# just runs a module's recipe as `just daw update` or `just daw::update`, but
+# its completion only offers the `daw::update` form. Complete the spaced form
+# too: when the words so far name a module (nested ones included), offer its
+# recipes and submodules; otherwise fall back to just's own completion.
+_just_spaced() {
+  local -a mods summary next
+  local prefix
+  mods=(${words[2,CURRENT-1]})
+  if (( ${#mods} )) && [[ ${mods[1]} != -* ]]; then
+    prefix=${(j.::.)mods}::
+    summary=(${=$(${words[1]} --summary 2>/dev/null)})
+    next=(${${(M)summary:#${prefix}*}#$prefix})
+    if (( ${#next} )); then
+      next=(${(u)next%%::*})
+      _describe -t recipes "${mods[-1]} recipes" next
+      return
+    fi
+  fi
+  _just "$@"
+}
+compdef _just_spaced just
+
 # Keybindings
 bindkey -e
 bindkey '^p' history-search-backward

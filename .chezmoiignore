@@ -26,6 +26,7 @@ Library
 .chezmoiscripts/node-lts.sh
 .chezmoiscripts/rust-toolchain.sh
 .local/bin/godot
+.local/share/applications/org.godotengine.Godot.desktop
 .chezmoiscripts/icon-cache.sh
 .claude
 .config/just/claude.just

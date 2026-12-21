@@ -62,6 +62,12 @@
     executable = true
     checksum.sha512 = "{{ .godot.sha512 }}"
 
+# App icon for dot_local/share/applications/org.godotengine.Godot.desktop.tmpl
+# (the full-color logo from the editor's icon set)
+[".local/share/icons/hicolor/scalable/apps/org.godotengine.Godot.svg"]
+    type = "file"
+    url = "https://raw.githubusercontent.com/godotengine/godot/{{ .godot.version }}-stable/editor/icons/Godot.svg"
+
 # Export templates where the editor looks for them (.tpz is a zip with a templates/ root)
 [".local/share/godot/export_templates/{{ .godot.version }}.stable"]
     type = "archive"

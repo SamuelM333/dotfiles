@@ -23,6 +23,8 @@ Library
 
 {{- if ne .chezmoi.os "linux" }}
 .chezmoiscripts/firefox-user-js.sh
+.chezmoiscripts/node-lts.sh
+.chezmoiscripts/rust-toolchain.sh
 .local/bin/godot
 .chezmoiscripts/icon-cache.sh
 .claude

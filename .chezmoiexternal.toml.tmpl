@@ -51,3 +51,22 @@
     exact = true
 {{-   end }}
 {{- end }}
+{{- if eq .chezmoi.os "linux" }}
+
+# Godot editor, pinned in .chezmoidata/godot.toml. dot_local/bin/symlink_godot.tmpl
+# points ~/.local/bin/godot at it. A version bump leaves the old binary on disk.
+[".local/bin/godot-{{ .godot.version }}"]
+    type = "archive-file"
+    url = "https://github.com/godotengine/godot/releases/download/{{ .godot.version }}-stable/Godot_v{{ .godot.version }}-stable_linux.x86_64.zip"
+    path = "Godot_v{{ .godot.version }}-stable_linux.x86_64"
+    executable = true
+    checksum.sha512 = "{{ .godot.sha512 }}"
+
+# Export templates where the editor looks for them (.tpz is a zip with a templates/ root)
+[".local/share/godot/export_templates/{{ .godot.version }}.stable"]
+    type = "archive"
+    url = "https://github.com/godotengine/godot/releases/download/{{ .godot.version }}-stable/Godot_v{{ .godot.version }}-stable_export_templates.tpz"
+    format = "zip"
+    stripComponents = 1
+    checksum.sha512 = "{{ .godot.templates_sha512 }}"
+{{- end }}

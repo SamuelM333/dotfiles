@@ -62,11 +62,12 @@
     executable = true
     checksum.sha512 = "{{ .godot.sha512 }}"
 
-# App icon for dot_local/share/applications/org.godotengine.Godot.desktop.tmpl
-# (the full-color logo from the editor's icon set)
-[".local/share/icons/hicolor/scalable/apps/org.godotengine.Godot.svg"]
+# App icon for dot_local/share/applications/org.godotengine.Godot.desktop.tmpl:
+# the 128x128 PNG Godot uses for its own window icon. A fixed-size PNG, since
+# the editor's SVG logo is a 16px icon without a viewBox and doesn't scale up.
+[".local/share/icons/hicolor/128x128/apps/org.godotengine.Godot.png"]
     type = "file"
-    url = "https://raw.githubusercontent.com/godotengine/godot/{{ .godot.version }}-stable/editor/icons/Godot.svg"
+    url = "https://raw.githubusercontent.com/godotengine/godot/{{ .godot.version }}-stable/main/app_icon.png"
 
 # Export templates where the editor looks for them (.tpz is a zip with a templates/ root)
 [".local/share/godot/export_templates/{{ .godot.version }}.stable"]

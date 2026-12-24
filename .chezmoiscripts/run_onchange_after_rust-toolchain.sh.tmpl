@@ -1,0 +1,24 @@
+#!/bin/bash
+# Install the Rust toolchain for Godot GDExtensions (godot-rust/gdext) with
+# Homebrew's rustup, not rpm-ostree. gdext's prebuilt bindings need no LLVM;
+# only its api-custom feature runs bindgen and needs libclang.
+# Reruns when the toolchain or components below change, and once rustup appears.
+{{- $rustup := joinPath (env "HOMEBREW_PREFIX" | default "/home/linuxbrew/.linuxbrew") "opt/rustup/bin/rustup" }}
+# rustup {{ if stat $rustup }}installed{{ else }}missing{{ end }}
+set -euo pipefail
+
+toolchain="stable"
+components="rust-analyzer"
+rustup={{ $rustup | quote }}
+
+if [ ! -x "$rustup" ]; then
+    echo "rust: rustup not installed yet, run 'brew bundle install' then 'chezmoi apply'" >&2
+    exit 0
+fi
+
+"$rustup" toolchain install "$toolchain" --profile default --component "$components"
+"$rustup" default "$toolchain"
+
+if ! command -v cc >/dev/null 2>&1; then
+    echo "rust: no C linker ('cc') on PATH, so cargo can't link; install one before building" >&2
+fi

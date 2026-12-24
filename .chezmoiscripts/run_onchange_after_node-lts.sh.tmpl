@@ -1,0 +1,21 @@
+#!/bin/bash
+# Install the latest Node LTS with Homebrew's nvm and make it the default, so
+# npx (for npx-based MCP servers) works in new shells.
+# Reruns when this script changes, and once nvm appears. A new LTS line needs
+# a manual `nvm install --lts`.
+{{- $nvm := joinPath (env "HOMEBREW_PREFIX" | default "/home/linuxbrew/.linuxbrew") "opt/nvm/nvm.sh" }}
+# nvm {{ if stat $nvm }}installed{{ else }}missing{{ end }}
+set -eo pipefail
+
+nvm_sh={{ $nvm | quote }}
+if [ ! -s "$nvm_sh" ]; then
+    echo "node: nvm not installed yet, run 'brew bundle install' then 'chezmoi apply'" >&2
+    exit 0
+fi
+
+export NVM_DIR="$HOME/.nvm"
+mkdir -p "$NVM_DIR"
+# shellcheck source=/dev/null
+. "$nvm_sh"
+nvm install --lts
+nvm alias default 'lts/*'

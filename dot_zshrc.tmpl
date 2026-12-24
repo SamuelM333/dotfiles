@@ -226,6 +226,15 @@ SHELL=/usr/bin/zsh
 # Homebrew
 eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 
+# Rust: Homebrew's rustup is keg-only and ships the cargo/rustc proxies;
+# `cargo install` puts binaries in ~/.cargo/bin
+export PATH="$HOMEBREW_PREFIX/opt/rustup/bin:$HOME/.cargo/bin:$PATH"
+
+# Node through nvm from Homebrew. Node versions live in ~/.nvm, outside the
+# keg, so brew upgrades of nvm keep them.
+export NVM_DIR="$HOME/.nvm"
+[ -s "$HOMEBREW_PREFIX/opt/nvm/nvm.sh" ] && \. "$HOMEBREW_PREFIX/opt/nvm/nvm.sh"
+
 # Spotify cache
 alias spotify_clean_cache="find ~/.var/app/com.spotify.Client/cache/spotify/ -name 'Singleton*' -delete"
 
